@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>chartvec — BTC1! workbench</title>
+<style>
+:root{--ink:#0e1116;--line:#252c3b;--txt:#e8ecf4;--mut:#8d93a0;--info:#1b3bff;--accent:#ff3b30;--paper:#f7f4eb;--r:16px;--r-sm:10px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 520px at 12% -12%,#1b2942 0%,rgba(27,41,66,0) 60%),var(--ink);color:var(--txt);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 22px 36px}
+/* header */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--info),#5b8cff);display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;letter-spacing:-.4px;box-shadow:0 6px 18px -6px rgba(27,59,255,.7)}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.2px}
+.brand .sub{font-weight:400}
+.sub{color:var(--mut);font-size:12.5px}
+.chips{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.chip{font-size:12px;color:#b8c1d4;border:1px solid var(--line);background:#131925;border-radius:999px;padding:5px 11px;white-space:nowrap}
+.chip b{color:#fff;font-weight:600}
+/* cards */
+.card{background:linear-gradient(180deg,#161c28,#121722);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:0 24px 60px -34px rgba(0,0,0,.9)}
+.stage{margin-bottom:14px}
+.stage-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:1px 4px 11px}
+.stage-head h2{margin:0;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.pill{font-size:11.5px;color:#c6cfe0;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:#141a26}
+.pill.hot{color:#fff;border-color:#2f4dff;background:rgba(27,59,255,.22)}
+.chart{background:var(--paper);border-radius:var(--r-sm);overflow:hidden}
+#an{height:440px}
+.v{height:460px;cursor:grab;touch-action:none}
+.v.drag{cursor:grabbing}
+.v svg,.chart svg{display:block}
+/* transport */
+.transport{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.btn{appearance:none;border:1px solid var(--line);background:#1a2130;color:var(--txt);border-radius:10px;padding:8px 13px;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,border-color .15s}
+.btn:hover{background:#212a3c;border-color:#35415a}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible,.seg button:focus-visible,input:focus-visible{outline:2px solid #5b8cff;outline-offset:2px}
+.btn.primary{background:var(--info);border-color:var(--info);color:#fff;font-weight:600}
+.btn.primary:hover{background:#2a4bff}
+.btn.sq{padding:8px 11px;font-size:12px}
+.num{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+#sc{flex:1;min-width:150px;accent-color:var(--info)}
+.seg{display:inline-flex;background:#10151f;border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;color:var(--mut);padding:5px 10px;border-radius:8px;font:inherit;font-size:12.5px;cursor:pointer}
+.seg button:hover{color:#dbe2ef}
+.seg button.on{background:#22304a;color:#fff}
+#mm{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+/* toolbar */
+.toolbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:2px 2px 14px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#c9d1e0;cursor:pointer;user-select:none}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:32px;height:18px;border-radius:999px;background:#2a3346;position:relative;transition:background .15s;flex:none}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#cfd6e4;transition:left .15s,background .15s}
+.sw input:checked+i{background:var(--info)}
+.sw input:checked+i::after{left:16px;background:#fff}
+.sw input:focus-visible+i{outline:2px solid #5b8cff;outline-offset:2px}
+.zoom{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#c9d1e0}
+.zoom input{width:110px;accent-color:var(--info)}
+.grow{flex:1}
+/* panes */
+.panes{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(400px,1fr))}
+.pane{padding:12px}
+.pane-head{display:flex;align-items:baseline;gap:8px;margin:2px 4px 9px}
+.pane-head h3{margin:0;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.pane-head h3 span{color:var(--mut);font-weight:400;font-size:12.5px;margin-left:4px}
+.pane-meta{margin-left:auto;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.hint{color:#667089;font-size:12px;margin:14px 4px 0}
+@media (max-width:520px){.wrap{padding:18px 12px 28px}.chips{margin-left:0}.zoom input{width:80px}}
+</style></head><body>
+<div class="wrap">
+<header class="top">
+  <div class="mark">cv</div>
+  <div><div class="brand">chartvec <span class="sub">/ workbench</span></div>
+  <div class="sub">Chart screenshot → OHLC → vector. Everything runs locally.</div></div>
+  <div class="chips"><span class="chip"><b>BTC1!</b> futures</span><span class="chip"><b>17</b> weeks</span><span class="chip"><b>32</b> days</span><span class="chip">anchor <b>30 Nov 26</b></span></div>
+</header>
+
+<section class="card stage">
+  <div class="stage-head"><h2>Timeframe morph</h2><span class="pill hot" id="st">1W</span><span class="pill">weekly → daily</span></div>
+  <div class="chart" id="an"></div>
+  <div class="transport">
+    <button class="btn sq" id="pb" title="Play reverse (D → W)" aria-label="Play reverse">◀</button>
+    <button class="btn primary" id="pl">▶ Play</button>
+    <input type="range" id="sc" min="0" max="1000" value="0" aria-label="Morph position">
+    <span class="num" id="scval">0%</span>
+    <div class="seg" id="mmseg" role="group" aria-label="Overlay mode" title="Overlay mode">
+      <button data-v="both">Both</button><button data-v="mini">Mini</button><button data-v="htf">HTF</button><button data-v="off">Off</button>
+    </div>
+    <select id="mm" aria-label="Overlay mode"><option value="both">Minimap + HTF</option><option value="mini">Minimap</option><option value="htf">HTF Overlay</option><option value="off">Off</option></select>
+  </div>
+</section>
+
+<div class="toolbar">
+  <label class="sw"><input type="checkbox" id="pa" checked><i></i>Zones</label>
+  <label class="sw"><input type="checkbox" id="rp" checked><i></i>Replay anchor</label>
+  <label class="zoom">Zoom <input type="range" id="z" min="7" max="40" value="14" aria-label="Zoom"><span class="num" id="zv">14</span></label>
+  <span class="grow"></span>
+  <button class="btn" id="rs">Reset view</button>
+  <button class="btn primary" id="ex">Export SVG</button>
+</div>
+
+<div class="panes">
+  <section class="card pane"><div class="pane-head"><h3>1W<span>Weekly</span></h3><span class="pane-meta">17 bars · step 7d</span></div><div class="chart v" id="1W"></div></section>
+  <section class="card pane"><div class="pane-head"><h3>1D<span>Daily</span></h3><span class="pane-meta">32 bars · step 1d</span></div><div class="chart v" id="1D"></div></section>
+</div>
+<p class="hint">Drag a pane to pan · scroll to zoom · hover for OHLC. No network requests — single self-contained file.</p>
+</div>
+<script>
+// chartvec/core — pure data helpers (no DOM, no dependencies).
+
+const DAY_MS = 86400000;
+
+/** 'YYYY-MM-DD' -> days since epoch (UTC, matches Date.parse(s)/864e5). */
+function dayIndex(dateStr) {
+  return Date.parse(dateStr) / DAY_MS;
+}
+
+function dateFromDay(n) {
+  return new Date(n * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** ISO week (Mon..Sun) that a date belongs to. */
+function weekStart(dateStr) {
+  const d = dayIndex(dateStr);
+  const dow = (new Date(d * DAY_MS).getUTCDay() + 6) % 7;
+  return dateFromDay(d - dow);
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+function lerp(a, b, t) { return a + (b - a) * t; }
+
+/** Rows that break OHLC invariants (h >= max(o,c), l <= min(o,c), prices > 0). */
+function validateOhlc(candles) {
+  const bad = [];
+  for (const r of candles) {
+    const [d, o, h, l, c] = r;
+    if (![o, h, l, c].every(v => typeof v === 'number' && isFinite(v))) { bad.push({ d, why: 'non-numeric' }); continue; }
+    if (!(l > 0 && h >= Math.max(o, c) && l <= Math.min(o, c))) bad.push({ d, why: 'OHLC out of order', row: r });
+  }
+  return bad;
+}
+
+/**
+ * Continuity check: for every candle, compare its open to the previous close.
+ * Returns {from, to, prevClose, open, diff}. diff === 0 => continuous.
+ */
+function auditContinuity(candles) {
+  const rows = [];
+  for (let i = 1; i < candles.length; i++) {
+    const prev = candles[i - 1], cur = candles[i];
+    rows.push({ from: prev[0], to: cur[0], prevClose: prev[4], open: cur[1], diff: cur[1] - prev[4] });
+  }
+  return rows;
+}
+
+function gapStats(rows, tolerance = 1) {
+  const n = rows.length;
+  if (!n) return { n: 0, exact: 0, within: 0, mean: 0, max: 0, worst: null };
+  const abs = rows.map(r => Math.abs(r.diff));
+  return {
+    n,
+    exact: abs.filter(v => v === 0).length,
+    within: abs.filter(v => v <= tolerance).length,
+    mean: abs.reduce((s, v) => s + v, 0) / n,
+    max: Math.max(...abs),
+    worst: rows.reduce((a, b) => Math.abs(b.diff) > Math.abs(a.diff) ? b : a)
+  };
+}
+
+/** Group daily candles into ISO weeks. open = first day's open, close = last day's close. */
+function aggregateWeekly(daily) {
+  const out = new Map();
+  for (const [d, o, h, l, c] of daily) {
+    const wk = weekStart(d);
+    if (!out.has(wk)) out.set(wk, { open: o, high: h, low: l, close: c, n: 0 });
+    const g = out.get(wk);
+    g.high = Math.max(g.high, h);
+    g.low = Math.min(g.low, l);
+    g.close = c;
+    g.n++;
+  }
+  return out;
+}
+
+/** Per-week OHLC difference between an aggregated daily series and a native weekly series. */
+function compareWeekly(weekly, agg) {
+  const rows = [];
+  for (const w of weekly) {
+    const g = agg.get(w[0]);
+    if (!g) continue;
+    rows.push({
+      week: w[0], days: g.n, complete: g.n === 7,
+      diffs: [g.open - w[1], g.high - w[2], g.low - w[3], g.close - w[4]].map(Math.round)
+    });
+  }
+  return rows;
+}
+
+// chartvec/render — pure SVG string renderers (no DOM, no globals).
+// paneSvg:    static chart pane for one timeframe (pan / zoom / hover / zones / replay line).
+
+const day = dayIndex;
+
+const L = (x1, y1, x2, y2, col, d = '') =>
+  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-dasharray="${d}"/>`;
+
+const Tx = (x, y, t, col = '#555', size = 11, anchor = 'start') =>
+  `<text x="${x}" y="${y}" fill="${col}" font-size="${size}" text-anchor="${anchor}" font-family="sans-serif">${t}</text>`;
+
+function gridLines(lo, hi, Y, R) {
+  let g = '';
+  for (let i = 0; i <= 5; i++) {
+    const v = lo + (hi - lo) * i / 5;
+    g += L(0, Y(v), R, Y(v), '#e3ddd0') + Tx(R + 6, Y(v) + 4, Math.round(v).toLocaleString('en-US'));
+  }
+  return g;
+}
+
+function candle(x, bw, o, h, l, c, Y, rx = 0) {
+  return L(x, Y(h), x, Y(l), '#000') +
+    `<rect x="${x - bw / 2}" y="${Y(Math.max(o, c))}" width="${bw}" height="${Math.max(1, Math.abs(Y(o) - Y(c)))}"${rx ? ` rx="${rx}"` : ''} fill="${c >= o ? '#66bb6a' : '#000'}" stroke="#000"/>`;
+}
+
+/**
+ * state: { zoom, pan:{k:px}, hover: dayIndex|null, showZones, showReplay, anchor, anchorLabel, zones:{k:[…]} }
+ * returns { out, date(pxInPane) -> dayIndex }
+ */
+function paneSvg(ds, k, W, H, state) {
+  const { c, step } = ds[k];
+  // zoom 14 = fit-to-pane width (both timeframes fill the plot), slider multiplies that fit
+  const R = W - 58, T = 34, B = H - 30, s = Math.max(1, state.zoom * ((R - 20) / (c.length * 14)));
+  const ai = c.findIndex(r => r[0] === state.anchor);
+  const pan = (state.pan && state.pan[k]) || 0;
+  const end = c.length - 1 - pan;
+  const X = i => R - s - (end - i) * s;
+
+  const vis = c.filter((r, i) => X(i) > 0 && X(i) < R);
+  const a = vis.length ? vis : c;
+  let lo = Math.min(...a.map(r => r[3])), hi = Math.max(...a.map(r => r[2]));
+  const m = (hi - lo) * .08; lo -= m; hi += m;
+  const Y = v => T + (hi - v) / (hi - lo) * (B - T);
+
+  let grid = gridLines(lo, hi, Y, R), body = '';
+  if (state.showZones) for (const [d, h, l, nm] of (state.zones[k] || [])) {
+    const i = c.findIndex(r => r[0] === d);
+    if (i < 0) continue;
+    const n2 = k === '1D' ? 3 : 1;
+    body += `<rect x="${X(i) - s / 2}" y="${Y(h)}" width="${s * n2}" height="${Y(l) - Y(h)}" fill="#d97706" opacity=".15"/>` +
+      Tx(X(i) + s * n2, Y(h) + 12, nm, '#b45309');
+  }
+  c.forEach(([d, o, h, l, cl], i) => {
+    const x = X(i);
+    body += candle(x, s * .72, o, h, l, cl, Y);
+    if (i === ai && state.showReplay) body += L(x, T, x, B, '#e11d48', '4 3') + Tx(x - 30, H - 10, state.anchorLabel, '#e11d48');
+  });
+
+  let info = k;
+  if (state.hover !== null && state.hover !== undefined) {
+    const i = c.findIndex(r => state.hover >= day(r[0]) && state.hover < day(r[0]) + step);
+    if (i >= 0) {
+      const r = c[i];
+      body += L(X(i), T, X(i), B, '#475569', '3 3');
+      info = `${k} ${r[0]} O ${r[1]} H ${r[2]} L ${r[3]} C ${r[4]}`;
+    }
+  }
+
+  return {
+    out: `<rect width="${W}" height="${H}" fill="#f7f4eb"/>${grid}<clipPath id="c${k}"><rect width="${R}" height="${H}"/></clipPath><g clip-path="url(#c${k})">${body}</g>${Tx(8, 18, info, '#000')}`,
+    date: px => { const i = clamp(Math.round(end - (R - s - px) / s), 0, c.length - 1); return day(c[i][0]); }
+  };
+}
+
+/**
+ * state: { anchor, anchorLabel, mode: 'both'|'mini'|'htf'|'off' }
+ * p = 0 weekly … 1 daily
+ */
+function transitionSvg(ds, p, W, H, state) {
+  const sm = t => t * t * t * (t * (6 * t - 15) + 10);
+  const R = W - 58, T = 40, B = H - 34, ad0 = day(state.anchor), e = sm(clamp(p, 0, 1));
+  const ppd = R / 32, xa = R * .34, cA = ad0 + lerp(3.5, .5, e);
+  const X = d => xa + (d - cA) * ppd;
+  const v0 = cA - xa / ppd, v1 = cA + (R - xa) / ppd;
+
+  const WK = ds['1W'].c, DD = ds['1D'].c, md = state.mode;
+  const hOn = md === 'htf' || md === 'both', mOn = md === 'mini' || md === 'both';
+  const rg = (a, c) => {
+    const v = a.filter(r => day(r[0]) + c > v0 - 1 && day(r[0]) + c < v1 + 1);
+    return v.length ? [Math.min(...v.map(r => r[3])), Math.max(...v.map(r => r[2]))] : null;
+  };
+  const rw = rg(WK, 3.5), rd = rg(DD, .5);
+  let lo, hi;
+  if (rw && rd) { lo = lerp(rw[0], rd[0], e); hi = lerp(rw[1], rd[1], e); } else [lo, hi] = rw || rd;
+  const m = (hi - lo) * .08; lo -= m; hi += m;
+  const Y = v => T + (hi - v) / (hi - lo) * (B - T);
+
+  let g = gridLines(lo, hi, Y, R), b2 = '';
+  for (let k = -24; k <= 32; k++) {
+    const d = ad0 + k, x = X(d);
+    if (x < 0 || x > R) continue;
+    if (k % 7 === 0) g += L(x, B, x, B + 5, '#888') + Tx(x, B + 18, new Date(d * 864e5).toISOString().slice(5, 10), '#555', 10, 'middle');
+    else g += `<line x1="${x}" y1="${B}" x2="${x}" y2="${B + 4}" stroke="#999" opacity="${e}"/>`;
+  }
+
+  const bar = (x, bw, o, h, l, c, al) =>
+    al < .01 ? '' : `<g opacity="${al}">` + candle(x, bw, o, h, l, c, Y, 1.5) + '</g>';
+
+  b2 += `<rect x="${X(ad0)}" y="${T}" width="${7 * ppd}" height="${B - T}" fill="#e11d48" opacity=".06"/>`;
+
+  if (hOn) for (const w of WK) {
+    const x1 = X(day(w[0])), x2 = X(day(w[0]) + 7);
+    if (x2 < 0 || x1 > R) continue;
+    const cc = w[4] >= w[1] ? '#26a69a' : '#475569';
+    b2 += `<g opacity="${.9 * e}"><rect x="${x1}" y="${Y(w[2])}" width="${x2 - x1}" height="${Y(w[3]) - Y(w[2])}" fill="${cc}" opacity=".06" stroke="${cc}" stroke-dasharray="3 3"/><rect x="${x1}" y="${Y(Math.max(w[1], w[4]))}" width="${x2 - x1}" height="${Math.max(1, Math.abs(Y(w[1]) - Y(w[4])))}" fill="${cc}" opacity=".11"/>${Tx(x1 + 4, Y(w[2]) + 12, 'W', '#64748b', 10)}</g>`;
+  }
+  for (const w of WK) b2 += bar(X(day(w[0]) + 3.5), 7 * ppd * .72, w[1], w[2], w[3], w[4], 1 - e);
+  for (const r of DD) b2 += bar(X(day(r[0]) + .5), ppd * .72, r[1], r[2], r[3], r[4], e);
+  b2 += L(xa, T, xa, B, '#e11d48', '4 3');
+
+  let mm = '';
+  if (mOn && e > .01) {
+    const bx = R - 156, by = T + 6, bw = 148, bh = 84, pd = 5;
+    const t0 = day(WK[0][0]), t1 = day(WK[WK.length - 1][0]) + 7;
+    const mx = d => bx + pd + (d - t0) / (t1 - t0) * (bw - 2 * pd);
+    const ly = Math.min(...WK.map(r => r[3])), hy = Math.max(...WK.map(r => r[2]));
+    const my = v => by + pd + (hy - v) / (hy - ly) * (bh - 2 * pd);
+    mm += `<g opacity="${e}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#fffdf6" stroke="#cbbfa6" opacity=".96"/>`;
+    for (const r of WK) {
+      const x = mx(day(r[0]) + 3.5);
+      mm += L(x, my(r[2]), x, my(r[3]), '#000') +
+        `<rect x="${x - 2.5}" y="${my(Math.max(r[1], r[4]))}" width="5" height="${Math.max(1, Math.abs(my(r[1]) - my(r[4])))}" fill="${r[4] >= r[1] ? '#66bb6a' : '#000'}"/>`;
+    }
+    const a1 = mx(Math.max(t0, v0)), a2 = mx(Math.min(t1, v1));
+    mm += `<rect x="${a1}" y="${by + 2}" width="${a2 - a1}" height="${bh - 4}" fill="#e11d48" opacity=".09" stroke="#e11d48"/>` +
+      L(mx(ad0 + 3.5), by + 2, mx(ad0 + 3.5), by + bh - 2, '#e11d48', '2 2') +
+      Tx(bx + 2, by + bh + 12, 'Big picture 1W · frame = what you see now (1D)', '#6b7280', 9) + '</g>';
+  }
+
+  return `<rect width="${W}" height="${H}" fill="#f7f4eb"/>${g}<clipPath id="ca"><rect width="${R}" height="${H}"/></clipPath><g clip-path="url(#ca)">${b2}</g>${mm}` +
+    Tx(10, 24, 'BTC1! · ' + (p < .5 ? '1W' : '1D'), '#14171f', 15) + Tx(xa, T - 6, state.anchorLabel, '#e11d48', 11, 'middle');
+}
+
+const DATA={"1W":{"step":7,"c":[["2026-08-31",79748,83374,77366,81063],["2026-09-07",80992,81668,76904,78397],["2026-09-14",78255,82841,75802,81810],["2026-09-21",81881,88316,81881,85507],["2026-09-28",85543,88032,83232,86361],["2026-10-05",86396,87747,80921,83943],["2026-10-12",83943,84832,80210,81526],["2026-10-19",81526,85436,80423,80530],["2026-10-26",80530,82059,76086,77757],["2026-11-02",77828,81241,73348,74344],["2026-11-09",74451,75517,61794,65065],["2026-11-16",65171,65491,54968,60834],["2026-11-23",60834,64354,57030,59021],["2026-11-30",59127,61300,40700,45617],["2026-12-07",45475,50772,45226,47537],["2026-12-14",47431,47679,42133,45617],["2026-12-21",45617,46044,44266,44800]]},"1D":{"step":1,"c":[["2026-11-19",64705,65233,61828,62520],["2026-11-20",62174,63995,61373,62047],["2026-11-21",62156,62520,57714,58315],["2026-11-22",59061,60754,55147,60081],["2026-11-23",60117,61482,58697,60973],["2026-11-24",61155,64541,60299,61046],["2026-11-25",61191,61610,59189,59680],["2026-11-26",60172,60408,57204,59990],["2026-11-27",59953,62065,58624,59698],["2026-11-28",59808,60099,59007,59334],["2026-11-29",59316,60827,57932,59189],["2026-11-30",59316,59316,58187,58187],["2026-12-01",59134,61428,59116,60317],["2026-12-02",59771,60645,58861,59553],["2026-12-03",58952,59516,50650,52398],["2026-12-04",53417,53581,44570,48666],["2026-12-05",45990,46190,40819,42767],["2026-12-06",42531,48101,42403,45771],["2026-12-07",45662,48684,45662,47646],["2026-12-08",47573,48083,46081,47410],["2026-12-09",47501,50978,46718,50068],["2026-12-10",50231,50541,46845,47191],["2026-12-11",46772,47319,45389,46408],["2026-12-12",46827,48010,46754,47919],["2026-12-13",47737,48502,47355,47664],["2026-12-14",47628,47865,44879,46354],["2026-12-15",45225,45935,42967,45098],["2026-12-16",44824,45025,42330,43641],["2026-12-17",43823,46299,43678,45899],["2026-12-18",45553,46008,43641,45498],["2026-12-19",45480,47246,45462,47009],["2026-12-20",46936,47209,45662,45808]]}},ANCHOR="2026-11-30",ZONES={"1W":[["2026-11-30",61300,40700,"Crash week"]],"1D":[["2026-12-03",59516,40819,"Sell-off 3–5 Dec"]]},$=i=>document.getElementById(i);
+const state={zoom:+$('z').value,pan:{'1W':0,'1D':0},hover:null,showZones:true,showReplay:true,
+ anchor:ANCHOR,anchorLabel:'30 Nov 26',zones:ZONES,mode:$('mm').value};
+const view={};
+function zv(){$('zv').textContent=$('z').value}
+function draw(){
+ state.zoom=+$('z').value;state.showZones=$('pa').checked;state.showReplay=$('rp').checked;
+ for(const k in DATA){const e=$(k),W=e.clientWidth,H=e.clientHeight;
+  view[k]=paneSvg(DATA,k,W,H,state);
+  e.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${view[k].out}</svg>`}
+ zv();
+}
+for(const k in DATA){
+ const e=$(k);let x0=null,p0=0;
+ e.onpointerdown=ev=>{x0=ev.clientX;p0=state.pan[k];e.setPointerCapture(ev.pointerId);e.classList.add('drag');move(ev)};
+ const move=ev=>{if(x0!==null)state.pan[k]=p0+(ev.clientX-x0)/+$('z').value;
+  state.hover=view[k].date(ev.clientX-e.getBoundingClientRect().left);draw()};
+ e.onpointermove=move;
+ const up=()=>{x0=null;e.classList.remove('drag')};
+ e.onpointerup=up;e.onpointercancel=up;
+ e.addEventListener('wheel',ev=>{ev.preventDefault();$('z').value=Math.max(7,Math.min(40,+$('z').value-Math.sign(ev.deltaY)*2));draw()},{passive:false});
+}
+['pa','rp','z'].forEach(i=>$(i).oninput=draw);
+$('rs').onclick=()=>{state.pan['1W']=state.pan['1D']=0;$('z').value=14;state.hover=null;draw()};
+$('ex').onclick=()=>{
+ const s=`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1010">${paneSvg(DATA,'1W',1000,500,state).out}<g transform="translate(0,510)">${paneSvg(DATA,'1D',1000,500,state).out}</g></svg>`;
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));
+ a.download='btc1_1w_1d.svg';a.click()};
+
+let ap=0,tm=0;
+const syncSeg=()=>{for(const b of document.querySelectorAll('#mmseg button'))b.classList.toggle('on',b.dataset.v===$('mm').value)};
+for(const b of document.querySelectorAll('#mmseg button'))b.onclick=()=>{$('mm').value=b.dataset.v;syncSeg();adraw()};
+function stageLabel(){const el=$('st');if(el)el.textContent=ap<=.005?'1W':ap>=.995?'1D':'morph '+Math.round(ap*100)+'%'}
+function adraw(){const e=$('an'),W=e.clientWidth,H=e.clientHeight;state.mode=$('mm').value;
+ e.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${transitionSvg(DATA,ap,W,H,state)}</svg>`;
+ $('sc').value=ap*1000;$('scval').textContent=Math.round(ap*100)+'%';stageLabel()}
+function play(dir){cancelAnimationFrame(tm);if(dir>0&&ap>=1)ap=0;if(dir<0&&ap<=0)ap=1;
+ const a0=ap;let s=null;
+ const f=n=>{if(s===null)s=n;ap=clamp(a0+dir*(n-s)/6000,0,1);adraw();
+  if(dir>0?ap<1:ap>0)tm=requestAnimationFrame(f)};
+ tm=requestAnimationFrame(f)}
+$('pl').onclick=()=>play(1);$('pb').onclick=()=>play(-1);
+$('sc').oninput=ev=>{cancelAnimationFrame(tm);ap=ev.target.value/1000;adraw()};
+$('mm').onchange=()=>{syncSeg();adraw()};onresize=()=>{draw();adraw()};
+syncSeg();draw();adraw();
+</script></body></html>
